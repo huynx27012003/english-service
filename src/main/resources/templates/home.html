@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: bodyContent(~{::body})}">
+
+<body>
+    <style>
+        .dashboard-container {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .summary-row {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .summary-card {
+            background-color: #ffffff;
+            border-radius: 8px;
+            padding: 16px 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 80px;
+        }
+
+        .summary-label {
+            font-size: 13px;
+            color: #7f8c8d;
+            margin-bottom: 4px;
+        }
+
+        .summary-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .charts-row {
+            display: grid;
+            grid-template-columns: 2fr 2fr;
+            gap: 24px;
+        }
+
+        .chart-card {
+            background-color: #ffffff;
+            border-radius: 8px;
+            padding: 16px 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            height: 320px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chart-title {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #2c3e50;
+        }
+
+        @media (max-width: 992px) {
+            .summary-row {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .charts-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-card canvas {
+            flex: 1;
+        }
+    </style>
+
+    <div class="dashboard-container">
+        <div class="summary-row">
+            <div class="summary-card">
+                <div class="summary-label">Tổng người dùng</div>
+                <div class="summary-value" th:text="${totalParents}">0</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-label">Tổng từ vựng</div>
+                <div class="summary-value" th:text="${totalVocabs}">0</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-label">Tổng topic</div>
+                <div class="summary-value" th:text="${totalTopics}">0</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-label">Tổng thời lượng học (phút)</div>
+                <div class="summary-value" th:text="${totalMinutes}">0</div>
+            </div>
+        </div>
+
+        <div class="charts-row">
+            <div class="chart-card">
+                <div class="chart-header"
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <div class="chart-title" style="margin-bottom: 0;">Người dùng mới</div>
+                    <select
+                        style="padding: 4px 8px; border-radius: 4px; border: 1px solid #d1d3e2; font-size: 13px; color: #6e707e; outline: none;"
+                        onchange="updateFilter('userRange', this.value)">
+                        <option value="7days" th:selected="${userTimeRange == '7days'}">7 ngày gần đây</option>
+                        <option value="1month" th:selected="${userTimeRange == '1month'}">1 tháng gần nhất</option>
+                        <option value="1year" th:selected="${userTimeRange == '1year'}">1 năm gần nhất</option>
+                    </select>
+                </div>
+                <canvas id="userChart" height="160"></canvas>
+            </div>
+            <div class="chart-card">
+                <div class="chart-header"
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <div class="chart-title" style="margin-bottom: 0;">Tổng số giờ học</div>
+                    <select
+                        style="padding: 4px 8px; border-radius: 4px; border: 1px solid #d1d3e2; font-size: 13px; color: #6e707e; outline: none;"
+                        onchange="updateFilter('sessionRange', this.value)">
+                        <option value="7days" th:selected="${sessionTimeRange == '7days'}">7 ngày gần đây</option>
+                        <option value="1month" th:selected="${sessionTimeRange == '1month'}">1 tháng gần nhất</option>
+                        <option value="1year" th:selected="${sessionTimeRange == '1year'}">1 năm gần nhất</option>
+                    </select>
+                </div>
+                <canvas id="sessionChart" height="160"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script th:inline="javascript">
+        function updateFilter(param, value) {
+            const url = new URL(window.location.href);
+            url.searchParams.set(param, value);
+            window.location.href = url.toString();
+        }
+        /*<![CDATA[*/
+        const userLabels = /*[[${userChartLabels}]]*/[];
+        const userData = /*[[${userChartData}]]*/[];
+        const monthLabels = /*[[${sessionMonthLabels}]]*/[];
+        const monthHours = /*[[${sessionMonthHours}]]*/[];
+
+        const userCtx = document.getElementById('userChart').getContext('2d');
+        new Chart(userCtx, {
+            type: 'line',
+            data: {
+                labels: userLabels,
+                datasets: [{
+                    label: 'Người dùng mới',
+                    data: userData,
+                    borderColor: '#4e73df',
+                    backgroundColor: 'rgba(78, 115, 223, 0.1)',
+                    tension: 0.3,
+                    fill: true,
+                    pointRadius: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { precision: 0 }
+                    }
+                }
+            }
+        });
+
+        const sessionCtx = document.getElementById('sessionChart').getContext('2d');
+        new Chart(sessionCtx, {
+            type: 'bar',
+            data: {
+                labels: monthLabels,
+                datasets: [{
+                    label: 'Giờ học',
+                    data: monthHours,
+                    backgroundColor: 'rgba(54, 185, 204, 0.7)'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+        /*]]>*/
+    </script>
+</body>
+
+</html>

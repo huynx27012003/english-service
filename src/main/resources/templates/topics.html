@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Topics Management</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            display: flex;
+            height: 100vh;
+        }
+
+        .sidebar {
+            width: 220px;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px 0;
+            box-sizing: border-box;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            margin: 0 0 20px 0;
+            font-size: 20px;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 10px 20px;
+            color: #ecf0f1;
+            text-decoration: none;
+        }
+
+        .sidebar a:hover {
+            background-color: #34495e;
+        }
+
+        .main-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: #f5f7fa;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            height: 56px;
+            box-sizing: border-box;
+            background-color: #3498db;
+            color: #ecf0f1;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .topbar .page-title h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .topbar .user-section {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 14px;
+        }
+
+        .topbar .logout-link {
+            color: #ecf0f1;
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            border: 1px solid rgba(236, 240, 241, 0.6);
+        }
+
+        .topbar .logout-link:hover {
+            background-color: rgba(236, 240, 241, 0.15);
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            box-sizing: border-box;
+            overflow: auto;
+        }
+
+        .bottombar {
+            height: 32px;
+            box-sizing: border-box;
+            padding: 0 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #7f8c8d;
+            background-color: #ecf0f1;
+            border-top: 1px solid #dde1e4;
+        }
+
+        .form-section {
+            background-color: #ffffff;
+            padding: 16px;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            margin-bottom: 10px;
+        }
+
+        .form-row label {
+            display: inline-block;
+            width: 100px;
+        }
+
+        .topics-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            background-color: #ffffff;
+        }
+
+        .topics-table th,
+        .topics-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            font-size: 13px;
+        }
+
+        .topics-table th {
+            background-color: #f2f2f2;
+        }
+
+        .toggle-btn {
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            font-size: 16px;
+        }
+
+        .vocab-section {
+            margin-top: 10px;
+            background-color: #ffffff;
+            padding: 10px;
+            border-radius: 4px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .vocab-item {
+            border-bottom: 1px solid #eee;
+            padding: 8px 0;
+        }
+
+        .vocab-item:last-child {
+            border-bottom: none;
+        }
+
+        .vocab-form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            font-size: 13px;
+        }
+
+        .vocab-remove-btn {
+            border: none;
+            background: transparent;
+            color: #e74c3c;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 4px;
+        }
+
+        .vocab-form-row input[type="text"] {
+            padding: 4px 6px;
+            font-size: 13px;
+            min-width: 120px;
+        }
+
+        .vocab-image {
+            max-width: 80px;
+            max-height: 80px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        .btn {
+            padding: 6px 12px;
+            font-size: 13px;
+            border-radius: 3px;
+            border: 1px solid #2980b9;
+            background-color: #3498db;
+            color: #ffffff;
+            cursor: pointer;
+        }
+
+        .btn-secondary {
+            border-color: #7f8c8d;
+            background-color: #95a5a6;
+        }
+
+        .btn-danger {
+            border-color: #c0392b;
+            background-color: #e74c3c;
+        }
+
+        .alert {
+            padding: 8px 12px;
+            margin-bottom: 12px;
+            border-radius: 3px;
+            font-size: 13px;
+        }
+
+        .alert-success {
+            background-color: #e8f6ec;
+            color: #27ae60;
+            border: 1px solid #27ae60;
+        }
+
+        .alert-error {
+            background-color: #fdecea;
+            color: #c0392b;
+            border: 1px solid #c0392b;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <h2>English Admin</h2>
+        <a th:href="@{/admin/home}">Home</a>
+        <a th:href="@{/admin/topics}">Topics</a>
+    </div>
+    <div class="main-area">
+        <div class="topbar">
+            <div class="page-title">
+                <h1>Default Topics</h1>
+            </div>
+            <div class="user-section">
+                <span th:text="${username} ?: 'Guest'">Guest</span>
+                <a class="logout-link" th:href="@{/admin/logout}">Logout</a>
+            </div>
+        </div>
+        <div class="main-content">
+            <div th:if="${success}" class="alert alert-success" th:text="${success}">Success</div>
+            <div th:if="${error}" class="alert alert-error" th:text="${error}">Error</div>
+
+            <div class="form-row" style="margin-bottom: 16px;">
+                <button type="button" class="btn" id="toggleCreateForm">+ Create Default Topic</button>
+            </div>
+
+            <div class="form-section" id="createTopicSection" style="display:none;">
+                <h3>Create Default Topic</h3>
+                <form th:action="@{/admin/topics/create}" method="post" enctype="multipart/form-data">
+                    <div class="form-row">
+                        <label for="name">Name:</label>
+                        <input id="name" name="name" type="text" required>
+                    </div>
+
+                    <h4>Initial Vocabs (optional)</h4>
+                    <div class="vocab-section" id="vocabRows">
+                        <div class="vocab-item">
+                            <div class="vocab-form-row">
+                                <button type="button" class="vocab-remove-btn">&times;</button>
+                                <span class="vocab-index">1.</span>
+                                <span>Word:</span>
+                                <input type="text" name="words">
+                                <span>Meaning:</span>
+                                <input type="text" name="meanings">
+                                <span>Image URL:</span>
+                                <input type="text" name="imageUrls" placeholder="http://...">
+                                <span>Upload:</span>
+                                <input type="file" name="imageFiles" accept="image/*">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row" style="margin-top: 8px;">
+                        <button type="button" class="btn btn-secondary" id="addVocabRow">+ Add vocab</button>
+                    </div>
+
+                    <div class="form-row" style="margin-top: 10px;">
+                        <button type="submit" class="btn">Create</button>
+                    </div>
+                </form>
+            </div>
+
+            <div>
+                <h3>Default Topics</h3>
+                <table class="topics-table">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Type</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(topics)}">
+                            <td colspan="5">No default topics.</td>
+                        </tr>
+                        <tr th:each="t : ${topics}">
+                            <td>
+                                <button type="button" class="toggle-btn"
+                                    th:attr="data-target=${'vocabs-' + t.mrid}">▸</button>
+                            </td>
+                            <td th:text="${t.mrid}">1</td>
+                            <td>
+                                <form th:action="@{/admin/topics/update}" method="post">
+                                    <input type="hidden" name="topicId" th:value="${t.mrid}">
+                                    <input type="text" name="name" th:value="${t.name}">
+                                    <button type="submit" class="btn btn-secondary">Save</button>
+                                </form>
+                            </td>
+                            <td th:text="${t.type}">default</td>
+                            <td>
+                                <!-- Xóa topic nếu thật sự cần -->
+                                <form th:action="@{/admin/topics/delete}" method="post"
+                                    onsubmit="return confirm('Delete this topic and its vocabs?');">
+                                    <input type="hidden" name="topicId" th:value="${t.mrid}">
+                                    <button type="submit" class="btn btn-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:each="t : ${topics}" th:attr="id=${'vocabs-' + t.mrid}" style="display:none;">
+                            <td colspan="5">
+                                <div class="vocab-section">
+                                    <h4 th:text="'Vocabs of topic #' + ${t.mrid}">Vocabs</h4>
+
+                                    <div th:each="v : ${vocabsByTopic[t.mrid]}" class="vocab-item">
+                                        <form th:action="@{/admin/topics/vocab/update}" method="post"
+                                            enctype="multipart/form-data">
+                                            <input type="hidden" name="topicId" th:value="${t.mrid}">
+                                            <input type="hidden" name="vocabId" th:value="${v.mrid}">
+                                            <div class="vocab-form-row">
+                                                <span>Word:</span>
+                                                <input type="text" name="word" th:value="${v.word}">
+                                                <span>Meaning:</span>
+                                                <input type="text" name="meaning" th:value="${v.meaning}">
+                                                <span>Image URL:</span>
+                                                <input type="text" name="imageUrl" th:value="${v.url}">
+                                                <span>Upload:</span>
+                                                <input type="file" name="imageFile" accept="image/*">
+                                                <span th:if="${v.url}">
+                                                    <img th:src="${v.url}" alt="vocab image" class="vocab-image">
+                                                </span>
+                                                <button type="submit" class="btn btn-secondary">Save</button>
+                                                <button type="submit" class="btn btn-danger"
+                                                    th:formaction="@{/admin/topics/vocab/delete}" formmethod="post"
+                                                    th:onclick="'return confirm(\\'Delete vocab ' + ${v.word} + '?\\');'">
+                                                    Delete
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+
+                                    <h5>Add vocab</h5>
+                                    <form th:action="@{/admin/topics/vocab/create}" method="post"
+                                        enctype="multipart/form-data">
+                                        <input type="hidden" name="topicId" th:value="${t.mrid}">
+                                        <div class="vocab-form-row">
+                                            <span>Word:</span>
+                                            <input type="text" name="word">
+                                            <span>Meaning:</span>
+                                            <input type="text" name="meaning">
+                                            <span>Image URL:</span>
+                                            <input type="text" name="imageUrl" placeholder="http://...">
+                                            <span>Upload:</span>
+                                            <input type="file" name="imageFile" accept="image/*">
+                                            <button type="submit" class="btn">Add</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="bottombar">
+            <span>English Admin Panel</span>
+            <span>v1.0</span>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.toggle-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const targetId = this.getAttribute('data-target');
+                    const row = document.getElementById(targetId);
+                    if (!row) return;
+                    const isVisible = row.style.display !== 'none';
+                    row.style.display = isVisible ? 'none' : 'table-row';
+                    this.textContent = isVisible ? '▸' : '▾';
+                });
+            });
+        });
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const toggleCreateBtn = document.getElementById('toggleCreateForm');
+            const createSection = document.getElementById('createTopicSection');
+            if (toggleCreateBtn && createSection) {
+                toggleCreateBtn.addEventListener('click', function () {
+                    const isHidden = createSection.style.display === 'none' || createSection.style.display === '';
+                    createSection.style.display = isHidden ? 'block' : 'none';
+                    this.textContent = isHidden ? 'Hide create topic' : '+ Create Default Topic';
+                });
+            }
+
+            const vocabRows = document.getElementById('vocabRows');
+            const addVocabBtn = document.getElementById('addVocabRow');
+            function renumberVocabIndexes() {
+                const items = vocabRows ? vocabRows.querySelectorAll('.vocab-item') : [];
+                let idx = 1;
+                items.forEach(function (item) {
+                    const span = item.querySelector('.vocab-index');
+                    if (span) {
+                        span.textContent = idx + '.';
+                        idx++;
+                    }
+                });
+            }
+
+            if (vocabRows && addVocabBtn) {
+                addVocabBtn.addEventListener('click', function () {
+                    const items = vocabRows.querySelectorAll('.vocab-item');
+                    if (items.length === 0) return;
+                    const first = items[0];
+                    const clone = first.cloneNode(true);
+
+                    clone.querySelectorAll('input[type=\"text\"]').forEach(function (input) {
+                        input.value = '';
+                    });
+                    clone.querySelectorAll('input[type=\"file\"]').forEach(function (input) {
+                        input.value = '';
+                    });
+
+                    vocabRows.appendChild(clone);
+                    renumberVocabIndexes();
+                });
+
+                vocabRows.addEventListener('click', function (e) {
+                    if (e.target && e.target.classList.contains('vocab-remove-btn')) {
+                        const item = e.target.closest('.vocab-item');
+                        if (!item) return;
+                        const items = vocabRows.querySelectorAll('.vocab-item');
+                        if (items.length <= 1) {
+                            // Nếu chỉ còn 1 dòng thì clear dữ liệu thay vì xóa hẳn
+                            item.querySelectorAll('input[type=\"text\"]').forEach(function (input) {
+                                input.value = '';
+                            });
+                            item.querySelectorAll('input[type=\"file\"]').forEach(function (input) {
+                                input.value = '';
+                            });
+                            return;
+                        }
+                        vocabRows.removeChild(item);
+                        renumberVocabIndexes();
+                    }
+                });
+
+                renumberVocabIndexes();
+            }
+        });
+    </script>
+</body>
+
+</html>
